@@ -6,6 +6,8 @@
 
 **Формат:** Сторінка [Streamlit](https://streamlit.io/) з прямим підключенням до SQLite (варіант A).
 
+**Live Demo** https://bank-churn-analysis-bbsahpzl7zjhpt4uqftsx9.streamlit.app/
+
 ## Як запустити
 
 1. Покладіть `Churn_Modelling.csv` у папку проєкту.
