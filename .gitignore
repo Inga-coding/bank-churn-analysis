@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+churn.db
+app.log
+.DS_Store
