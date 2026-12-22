@@ -73,7 +73,17 @@ q1 = pd.read_sql(
     "SELECT geography, COUNT(*) AS count FROM customers GROUP BY geography ORDER BY count DESC",
     db,
 )
+
 st.bar_chart(q1, x="geography", y="count")
+if not q1.empty:
+    top_geo_q1 = q1.iloc[0]["geography"]
+    top_cnt_q1 = int(q1.iloc[0]["count"])
+    total_cnt_q1 = int(q1["count"].sum())
+    share_q1 = top_cnt_q1 / total_cnt_q1 * 100
+    st.caption(
+        f"Найбільше клієнтів у **{top_geo_q1}** — **{top_cnt_q1}** ({share_q1:.1f}% від усіх {total_cnt_q1} записів). "
+        f"Решта країн представлені помітно меншими частками."
+    )
 
 st.subheader("2. Який відсоток відтоку та середній баланс за країнами?")
 q2 = pd.read_sql(
@@ -91,6 +101,14 @@ with c1:
     st.dataframe(q2, use_container_width=True)
 with c2:
     st.bar_chart(q2, x="geography", y="churn_rate_pct")
+if not q2.empty:
+    max_churn = q2.loc[q2["churn_rate_pct"].idxmax()]
+    min_churn = q2.loc[q2["churn_rate_pct"].idxmin()]
+    st.caption(
+        f"Найвищий відтік у **{max_churn['geography']}** — **{max_churn['churn_rate_pct']:.2f}%** "
+        f"(середній баланс **{max_churn['avg_balance']:,.0f}**), а найнижчий — у **{min_churn['geography']}** "
+        f"(**{min_churn['churn_rate_pct']:.2f}%**)."
+    )
 
 st.subheader("3. Топ-10 клієнтів із найвищим балансом серед тих, хто пішов")
 q3 = pd.read_sql(
@@ -104,6 +122,14 @@ q3 = pd.read_sql(
     db,
 )
 st.dataframe(q3, use_container_width=True)
+if not q3.empty:
+    max_bal = q3["balance"].max()
+    avg_age_top = q3["age"].mean()
+    top_geo_q3 = q3["geography"].mode().iloc[0]
+    st.caption(
+        f"Максимальний баланс серед клієнтів, які пішли, становить **{max_bal:,.0f}**. "
+        f"Середній вік у топ-10 — **{avg_age_top:.1f}** років, найчастіше зустрічається країна **{top_geo_q3}**."
+    )
 
 st.subheader("4. Які числові показники найсильніше пов'язані з відтоком?")
 df_all = pd.read_sql("SELECT * FROM customers", db)
@@ -116,6 +142,13 @@ corr_series = (
 corr_df = corr_series.reset_index()
 corr_df.columns = ["indicator", "correlation"]
 st.bar_chart(corr_df, x="indicator", y="correlation")
+if not corr_df.empty:
+    pos = corr_df.iloc[0]
+    neg = corr_df.iloc[-1]
+    st.caption(
+        f"Найсильніший додатний зв'язок із відтоком має **`{pos['indicator']}`** (**{pos['correlation']:.3f}**). "
+        f"Найсильніший від'ємний зв'язок — **`{neg['indicator']}`** (**{neg['correlation']:.3f}**)."
+    )
 
 st.divider()
 
